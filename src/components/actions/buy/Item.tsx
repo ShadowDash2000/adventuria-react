@@ -22,7 +22,6 @@ const BADGE_ROTATION = 'rotate(35deg)';
 export const Item = ({ item, imageWidth, imageHeight }: ItemProps) => {
     const { pb } = useAppAuthContext();
     const [loading, setLoading] = useState(false);
-    const icon = pb.files.getURL(item, item.icon);
 
     const handleBuy = async () => {
         const res = await buyItemRequest(pb.authStore.token, item.id);
@@ -37,7 +36,7 @@ export const Item = ({ item, imageWidth, imageHeight }: ItemProps) => {
     };
 
     const imageProps: ImageProps = {
-        src: icon,
+        src: item.icon,
         w: imageWidth,
         h: imageHeight,
         transform: IMAGE_ROTATION,

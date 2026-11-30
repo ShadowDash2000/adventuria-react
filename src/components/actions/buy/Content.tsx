@@ -22,7 +22,12 @@ export const Content = () => {
                 throw new Error(res.message);
             }
 
-            return res;
+            res.data.items = res.data.items.map(item => ({
+                ...item,
+                icon: new URL(item.icon, import.meta.env.VITE_PB_URL).href,
+            }));
+
+            return res.data;
         },
         queryKey: [...queryKeys.shopView],
         refetchOnWindowFocus: false,
@@ -36,7 +41,7 @@ export const Content = () => {
         return <Text color="red.500">{shopView.error.message}</Text>;
     }
 
-    const shopImage = bgImage[shopView.data.data.shop_type] || ShopImage;
+    const shopImage = bgImage[shopView.data.shop_theme] || ShopImage;
 
     return (
         <Box position="relative" w="70vw">
@@ -49,7 +54,7 @@ export const Content = () => {
             />
             <VStack position="absolute" w="full" pr="20%" pt="8%" gapY={24}>
                 <Grid templateColumns="repeat(3, 1fr)" w="full" gapX={4} userSelect="none">
-                    <For each={shopView.data.data.items}>
+                    <For each={shopView.data.items}>
                         {(item, index) => (
                             <GridItem key={`${item.id}_${index}`}>
                                 <Item item={item} imageHeight="11vw" />
@@ -73,7 +78,7 @@ export type ItemView = {
     price: number;
 };
 
-type GetBuyViewData = { shop_type: string; items: ItemView[] };
+type GetBuyViewData = { shop_type: string; shop_theme: string; items: ItemView[] };
 
 type GetBuyViewSuccess = { success: true; data: GetBuyViewData; message?: string; error?: never };
 
