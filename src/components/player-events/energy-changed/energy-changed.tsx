@@ -15,6 +15,7 @@ export const sources = {
     daily_reward: { label: 'Ежедневная награда' },
     activity_done: { label: 'Завершение' },
     activity_drop: { label: 'Дроп' },
+    energy_refill: { label: 'Заправка' },
 };
 
 type Payload = { amount: number; source?: keyof typeof sources };

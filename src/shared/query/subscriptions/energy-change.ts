@@ -34,6 +34,13 @@ export const useEnergyChange = () => {
                             description: `Начислено ${data.amount} ${wordMap.get(plural.select(data.amount))} энергии.`,
                             closable: true,
                         });
+                    } else if (data.amount < 0) {
+                        toaster.create({
+                            type: 'info',
+                            title: 'Потеряны очки энергии',
+                            description: `Потеряно ${data.amount} ${wordMap.get(plural.select(data.amount))} энергии.`,
+                            closable: true,
+                        });
                     }
 
                     await invalidateGameState();

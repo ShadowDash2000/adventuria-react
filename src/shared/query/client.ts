@@ -39,3 +39,7 @@ export const invalidateInventory = async (playerId: RecordIdString) => {
 export const invalidateRefreshShopView = async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.refreshShopView });
 };
+
+export const invalidateRefillEnergyView = async () => {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.refillEnergyView });
+};

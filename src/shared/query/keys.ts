@@ -28,4 +28,5 @@ export const queryKeys = {
     activeActors: ['active-actors'],
     cellDetailed: (cellId: RecordIdString) => ['cell-detailed', cellId],
     cellsBoard: ['cells-board'],
+    refillEnergyView: ['refill-energy-view'],
 } as const;
