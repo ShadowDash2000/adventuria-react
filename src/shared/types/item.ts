@@ -22,11 +22,12 @@ export type ItemRecord = {
 
 export type ItemRecordExpand = { effects: EffectRecord[] };
 
-export type ItemType = 'buff' | 'debuff' | 'neutral' | 'dev';
+export type ItemType = 'buff' | 'debuff' | 'neutral' | 'dev' | 'secret';
 
 export const ItemTypeInfo: Record<ItemType, { color: string; label: string }> = {
     buff: { color: 'rgb(45, 194, 107)', label: 'Баф' },
     debuff: { color: 'rgb(224, 62, 45)', label: 'Дебаф' },
     neutral: { color: 'rgb(53, 152, 219)', label: 'Нейтральный' },
     dev: { color: 'rgb(255,106,0)', label: 'Dev' },
+    secret: { color: 'rgb(255 191 0)', label: 'Секретный' },
 };
