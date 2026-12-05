@@ -10,14 +10,23 @@ export default defineConfig(() => {
         resolve: {
             tsconfigPaths: true,
             alias: [
-                { find: '@', replacement: resolve(__dirname, 'src') },
-                { find: '@context', replacement: resolve(__dirname, 'src', 'context') },
-                { find: '@pages', replacement: resolve(__dirname, 'src', 'pages') },
-                { find: '@shared', replacement: resolve(__dirname, 'src', 'shared') },
-                { find: '@ui', replacement: resolve(__dirname, 'src', 'components', 'ui') },
-                { find: '@public', replacement: resolve(__dirname, './public') },
-                { find: '@components', replacement: resolve(__dirname, 'src', 'components') },
-                { find: '@theme', replacement: resolve(__dirname, 'src', 'theme', 'recipes') },
+                { find: '@', replacement: resolve(import.meta.dirname, 'src') },
+                { find: '@context', replacement: resolve(import.meta.dirname, 'src', 'context') },
+                { find: '@pages', replacement: resolve(import.meta.dirname, 'src', 'pages') },
+                { find: '@shared', replacement: resolve(import.meta.dirname, 'src', 'shared') },
+                {
+                    find: '@ui',
+                    replacement: resolve(import.meta.dirname, 'src', 'components', 'ui'),
+                },
+                { find: '@public', replacement: resolve(import.meta.dirname, './public') },
+                {
+                    find: '@components',
+                    replacement: resolve(import.meta.dirname, 'src', 'components'),
+                },
+                {
+                    find: '@theme',
+                    replacement: resolve(import.meta.dirname, 'src', 'theme', 'recipes'),
+                },
             ],
         },
     };

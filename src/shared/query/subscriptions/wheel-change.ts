@@ -1,6 +1,6 @@
 import { useAppContext } from '@context/AppContext';
 import { useEffect } from 'react';
-import { toaster } from '@ui/toaster';
+import { notify } from '@shared/hook/useToastBlock';
 import { invalidateGameState } from '@shared/query';
 
 const wordMap = new Map<string, string>([
@@ -28,7 +28,7 @@ export const useWheelChange = () => {
                 `item_wheels_change#${gameState.player_progress_id}`,
                 async (data: ItemWheelsChangeData) => {
                     if (data.amount > 0) {
-                        toaster.create({
+                        notify({
                             type: 'info',
                             title: 'Время крутить казик!',
                             description: `Начислено ${data.amount} ${wordMap.get(plural.select(data.amount))}.`,

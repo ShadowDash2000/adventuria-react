@@ -81,9 +81,12 @@ export const useWheel = ({
         const ref = wheelRef.current;
         if (!ref) return;
 
+        setIsSpinning(true);
+
         const res = await spinRequest();
 
         if (!handleApiResponse(res)) {
+            setIsSpinning(false);
             return;
         }
 
@@ -96,7 +99,6 @@ export const useWheel = ({
             await play(audioUrl);
         }
 
-        setIsSpinning(true);
         ref.spin({ targetKey: res.data.winnerId, durationMs: duration * 1000 }).then(
             async currentIndex => {
                 setIsSpinning(false);

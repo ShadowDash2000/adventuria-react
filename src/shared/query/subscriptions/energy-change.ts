@@ -1,6 +1,6 @@
 import { useAppContext } from '@context/AppContext';
 import { useEffect } from 'react';
-import { toaster } from '@ui/toaster';
+import { notify } from '@shared/hook/useToastBlock';
 import { invalidateGameState } from '@shared/query';
 
 const wordMap = new Map<string, string>([
@@ -28,14 +28,14 @@ export const useEnergyChange = () => {
                 `energy_change#${gameState.player_progress_id}`,
                 async (data: EnergyChangeData) => {
                     if (data.amount > 0) {
-                        toaster.create({
+                        notify({
                             type: 'info',
                             title: 'Начислены очки энергии',
                             description: `Начислено ${data.amount} ${wordMap.get(plural.select(data.amount))} энергии.`,
                             closable: true,
                         });
                     } else if (data.amount < 0) {
-                        toaster.create({
+                        notify({
                             type: 'info',
                             title: 'Потеряны очки энергии',
                             description: `Потеряно ${data.amount} ${wordMap.get(plural.select(data.amount))} энергии.`,

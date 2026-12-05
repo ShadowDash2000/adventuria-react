@@ -5,6 +5,7 @@ import { Toaster } from '@ui/toaster';
 import { type Theme, useSettingsStore } from '@components/settings/useSettingsStore';
 import { type ReactNode } from 'react';
 import { ItemDetailsDialog } from '@components/items/ItemDetailsDialog';
+import { useToastBlock } from '@shared/hook/useToastBlock';
 import { useWheelChange } from '@shared/query/subscriptions/wheel-change';
 import { useEnergyChange } from '@shared/query/subscriptions/energy-change';
 import { useBalanceChange } from '@shared/query/subscriptions/balance-change';
@@ -45,6 +46,7 @@ const themes: Record<Theme, ReactNode | null> = {
 };
 
 const Layout = () => {
+    useToastBlock();
     useWheelChange();
     useEnergyChange();
     useBalanceChange();

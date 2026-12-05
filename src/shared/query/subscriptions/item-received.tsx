@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useAppContext } from '@context/AppContext';
-import { toaster } from '@ui/toaster';
+import { notify } from '@shared/hook/useToastBlock';
 import { Text, Span } from '@chakra-ui/react';
 import { type ItemType, ItemTypeInfo } from '@shared/types/item';
 
@@ -17,7 +17,7 @@ export const useItemReceivedSubscription = () => {
 
         pb.realtime
             .subscribe(`item_received#${gameState.id}`, async (data: ItemReceivedData) => {
-                toaster.create({
+                notify({
                     type: 'info',
                     title: 'Получен предмет',
                     description: (
