@@ -3,7 +3,7 @@ import { ActionStatusDispenser } from '@components/actions-statuses/action-statu
 
 export class NeedToRollWheel extends ActionStatusDispenser {
     color() {
-        return 'orange';
+        return 'purple';
     }
 
     name() {
