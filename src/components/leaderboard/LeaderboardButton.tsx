@@ -22,7 +22,7 @@ export const LeaderboardButton = () => {
                         </Dialog.Header>
                         <Dialog.Body display="flex" overflow="hidden">
                             <Box overflowY="scroll" w="full">
-                                <LeaderboardContent w="full" />
+                                <LeaderboardContent />
                             </Box>
                         </Dialog.Body>
                         <Dialog.CloseTrigger asChild>

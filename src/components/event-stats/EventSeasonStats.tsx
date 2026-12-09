@@ -74,7 +74,7 @@ export const EventSeasonStats = ({ seasonId, ...props }: EventSeasonStatsProps) 
                                     return (
                                         <VStack key={record.id} gap={2}>
                                             <Cell
-                                                cell={record as CellRecord}
+                                                iconUrl={pb.files.getURL(record, record.icon)}
                                                 width="190px"
                                                 height="128px"
                                                 onClick={() => openCellInfo(record.id)}
@@ -112,7 +112,7 @@ export const EventSeasonStats = ({ seasonId, ...props }: EventSeasonStatsProps) 
                                 return (
                                     <HStack key={record.id} gap={2}>
                                         <PlayerAvatar
-                                            avatarUrl={record.avatar}
+                                            avatarUrl={pb.files.getURL(record, record.avatar)}
                                             color={record.color}
                                             w={14}
                                             h={14}

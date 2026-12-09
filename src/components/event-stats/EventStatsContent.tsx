@@ -1,11 +1,10 @@
 import type { SeasonRecord } from '@shared/types/season';
 import { useQuery } from '@tanstack/react-query';
-import { pbCollections, seasonsSchema } from '@shared/pbSchema';
-import { queryKeys } from '@shared/query';
 import { useAppContext } from '@context/AppContext';
 import { Portal, Select, Spinner, Text, useListCollection } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { EventSeasonStats } from '@components/event-stats/EventSeasonStats';
+import { seasonsQueryOptions } from '@shared/query/requests/seasons';
 
 export const EventStatsContent = () => {
     const { pb } = useAppContext();
@@ -16,14 +15,7 @@ export const EventStatsContent = () => {
         itemToValue: item => item.id,
     });
 
-    const seasons = useQuery({
-        queryFn: () =>
-            pb
-                .collection(pbCollections.seasons)
-                .getFullList<SeasonRecord>({ sort: `-${seasonsSchema.seasonDateStart}` }),
-        queryKey: [...queryKeys.seasons, 'event-stats'],
-        refetchOnWindowFocus: false,
-    });
+    const seasons = useQuery({ ...seasonsQueryOptions(pb), refetchOnWindowFocus: false });
 
     useEffect(() => {
         if (seasons.data) {

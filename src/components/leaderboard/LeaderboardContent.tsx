@@ -1,45 +1,71 @@
 import { useAppContext } from '@context/AppContext';
 import { useQuery } from '@tanstack/react-query';
-import { Spinner, Table, Text } from '@chakra-ui/react';
-import { LeaderboardItem } from './LeaderboardItem';
-import { leaderboardQueryOptions } from '@shared/query/requests/leaderboard';
+import { seasonsQueryOptions } from '@shared/query/requests/seasons';
+import { Portal, Select, Spinner, Text, useListCollection } from '@chakra-ui/react';
+import { useEffect, useState } from 'react';
+import type { SeasonRecord } from '@shared/types/season';
+import { LeaderboardTable } from './LeaderboardTable';
 
-export const LeaderboardContent = ({ ...props }: Table.RootProps) => {
-    const { gameState, isGameStateSuccess } = useAppContext();
-
-    const leaderboard = useQuery({
-        ...leaderboardQueryOptions(gameState?.season || ''),
-        enabled: isGameStateSuccess,
-        refetchOnWindowFocus: false,
+export const LeaderboardContent = () => {
+    const { pb } = useAppContext();
+    const [currentSeasonId, setCurrentSeasonId] = useState<string | null>(null);
+    const { collection, set: setCollection } = useListCollection<SeasonRecord>({
+        initialItems: [],
+        itemToString: item => item.name,
+        itemToValue: item => item.id,
     });
 
-    if (leaderboard.isPending) {
+    const seasons = useQuery({ ...seasonsQueryOptions(pb), refetchOnWindowFocus: false });
+
+    useEffect(() => {
+        if (seasons.data) {
+            setCurrentSeasonId(seasons.data[0].id);
+            setCollection(seasons.data);
+        }
+    }, [seasons.data]);
+
+    if (seasons.isPending) {
         return <Spinner />;
     }
 
-    if (leaderboard.isError) {
-        return <Text>Error: {leaderboard.error?.message}</Text>;
+    if (seasons.isError) {
+        return <Text>Error: {seasons.error.message}</Text>;
+    }
+
+    if (!currentSeasonId) {
+        return null;
     }
 
     return (
-        <Table.Root {...props}>
-            <Table.Header>
-                <Table.Row bg="none">
-                    <Table.ColumnHeader></Table.ColumnHeader>
-                    <Table.ColumnHeader>Никнейм</Table.ColumnHeader>
-                    <Table.ColumnHeader>Очков</Table.ColumnHeader>
-                    <Table.ColumnHeader>Завершено игр</Table.ColumnHeader>
-                    <Table.ColumnHeader>Рероллов</Table.ColumnHeader>
-                    <Table.ColumnHeader>Дропов</Table.ColumnHeader>
-                    <Table.ColumnHeader>Пройдено клеток</Table.ColumnHeader>
-                    <Table.ColumnHeader>Счётчик дропов</Table.ColumnHeader>
-                </Table.Row>
-            </Table.Header>
-            <Table.Body>
-                {leaderboard.data.map(player => (
-                    <LeaderboardItem player={player} key={player.id} />
-                ))}
-            </Table.Body>
-        </Table.Root>
+        <>
+            <Select.Root
+                collection={collection}
+                defaultValue={[currentSeasonId]}
+                onValueChange={e => setCurrentSeasonId(e.value[0])}
+            >
+                <Select.HiddenSelect />
+                <Select.Control>
+                    <Select.Trigger>
+                        <Select.ValueText placeholder="Сезон" />
+                    </Select.Trigger>
+                    <Select.IndicatorGroup>
+                        <Select.Indicator />
+                    </Select.IndicatorGroup>
+                </Select.Control>
+                <Portal>
+                    <Select.Positioner>
+                        <Select.Content>
+                            {collection.items.map(item => (
+                                <Select.Item item={item} key={item.id}>
+                                    {item.name}
+                                    <Select.ItemIndicator />
+                                </Select.Item>
+                            ))}
+                        </Select.Content>
+                    </Select.Positioner>
+                </Portal>
+            </Select.Root>
+            <LeaderboardTable seasonId={currentSeasonId} w="full" />
+        </>
     );
 };

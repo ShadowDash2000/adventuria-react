@@ -3,8 +3,9 @@ import { Flex, type FlexProps, Spinner, Text } from '@chakra-ui/react';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useAppContext } from '@context/AppContext';
 import { queryKeys } from '@shared/query';
-import { actionSchema, pbCollections, seasonsSchema } from '@shared/pbSchema';
+import { actionSchema, pbCollections } from '@shared/pbSchema';
 import { joinExpand } from '@shared/pbExpand';
+import { seasonsQueryOptions } from '@shared/query/requests/seasons';
 import type { ClientResponseError, ListResult } from 'pocketbase';
 import type { ActionRecord } from '@shared/types/action';
 import type { SeasonRecord } from '@shared/types/season';
@@ -94,14 +95,7 @@ export const ActionsListProvider = ({
         refetchOnWindowFocus: false,
     });
 
-    const seasons = useQuery({
-        queryFn: () =>
-            pb
-                .collection(pbCollections.seasons)
-                .getFullList<SeasonRecord>({ sort: `-${seasonsSchema.seasonDateStart}` }),
-        queryKey: [...queryKeys.seasons, 'actions-list'],
-        refetchOnWindowFocus: false,
-    });
+    const seasons = useQuery({ ...seasonsQueryOptions(pb), refetchOnWindowFocus: false });
 
     if (seasons.isPending) {
         return (
