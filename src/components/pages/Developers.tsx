@@ -50,7 +50,7 @@ const Developers = () => {
                         textShadow: '0 0 10px rgba(0, 0, 0, 0.2)',
                     }}
                 >
-                    Приключпопия 3!
+                    Приключпопия!
                 </Heading>
             </VStack>
             <Grid templateColumns="repeat(2, 1fr)" gapY={4} w="50%" justifyContent="space-around">

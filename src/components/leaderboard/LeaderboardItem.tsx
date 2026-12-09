@@ -1,29 +1,23 @@
-import { useAppContext } from '@context/AppContext';
 import { Box, Table, Link as ChakraLink } from '@chakra-ui/react';
 import { PlayerAvatar } from '@components/PlayerAvatar';
 import { PlayerProfileLink } from '@components/profile/Link';
-import type { PlayerRecord } from '@shared/types/player';
-import type { PlayerProgressRecord } from '@shared/types/player_progress';
-import type { PlayerStatsRecord } from '@shared/types/player_stats';
+import type { PlayerLeaderboard } from '@shared/query/requests/leaderboard';
 
 interface LeaderboardItemProps {
-    player: PlayerRecord;
-    playerProgress: PlayerProgressRecord;
-    playerStats?: PlayerStatsRecord;
+    player: PlayerLeaderboard;
 }
 
-export const LeaderboardItem = ({ player, playerProgress, playerStats }: LeaderboardItemProps) => {
-    const { pb } = useAppContext();
-
+export const LeaderboardItem = ({ player }: LeaderboardItemProps) => {
     return (
         <Table.Row bg="none">
             <Table.Cell>
                 <Box position="relative" w={12} h={12}>
                     <PlayerAvatar
-                        avatarUrl={pb.files.getURL(player, player.avatar)}
+                        avatarUrl={player.avatar}
                         color={player.color}
                         w="full"
                         h="full"
+                        isStreamLive={player.is_stream_live}
                         showStreamLive
                     />
                 </Box>
@@ -33,12 +27,12 @@ export const LeaderboardItem = ({ player, playerProgress, playerStats }: Leaderb
                     <PlayerProfileLink playerName={player.name}>{player.name}</PlayerProfileLink>
                 </ChakraLink>
             </Table.Cell>
-            <Table.Cell>{playerProgress.points}</Table.Cell>
-            <Table.Cell>{playerStats?.activities?.games_completed || 0}</Table.Cell>
-            <Table.Cell>{playerStats?.rerolls || 0}</Table.Cell>
-            <Table.Cell>{playerStats?.drops || 0}</Table.Cell>
-            <Table.Cell>{playerStats?.cells_passed || 0}</Table.Cell>
-            <Table.Cell>{playerProgress.drops_in_a_row}</Table.Cell>
+            <Table.Cell>{player.points}</Table.Cell>
+            <Table.Cell>{player.games_completed}</Table.Cell>
+            <Table.Cell>{player.rerolls}</Table.Cell>
+            <Table.Cell>{player.drops}</Table.Cell>
+            <Table.Cell>{player.cells_passed}</Table.Cell>
+            <Table.Cell>{player.drops_in_a_row}</Table.Cell>
         </Table.Row>
     );
 };

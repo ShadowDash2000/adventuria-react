@@ -4,63 +4,31 @@ import { PlayerAvatar } from '@components/PlayerAvatar';
 import { FaCrown } from 'react-icons/fa6';
 import { useAppContext } from '@context/AppContext';
 import { useQuery } from '@tanstack/react-query';
-import { queryKeys } from '@shared/query';
-import { pbCollections, playerProgressSchema, playerSchema } from '@shared/pbSchema';
-import { dotExpand, joinExpand } from '@shared/pbExpand';
-import type { PlayerProgressRecord } from '@shared/types/player_progress';
+import { leaderboardQueryOptions } from '@shared/query/requests/leaderboard';
 
 const CROWN_COLORS = ['yellow.400', 'gray.300', 'orange.400'];
 
 const PLAYER_SIZES = { first: 28, other: 20 };
 
 export const EventLeaders = ({ ...props }: StackProps) => {
-    const { pb } = useAppContext();
+    const { gameState, isGameStateSuccess } = useAppContext();
 
-    const playersProgress = useQuery({
-        queryFn: async () => {
-            const result = await pb
-                .collection(pbCollections.playersProgress)
-                .getFullList<PlayerProgressRecord>({
-                    sort: `-${playerProgressSchema.points}`,
-                    perPage: 3,
-                    expand: playerProgressSchema.player,
-                    fields: joinExpand(
-                        playerProgressSchema.id,
-                        dotExpand('expand', playerProgressSchema.player, playerSchema.id),
-                        dotExpand('expand', playerProgressSchema.player, 'collectionName'),
-                        dotExpand('expand', playerProgressSchema.player, playerSchema.name),
-                        dotExpand('expand', playerProgressSchema.player, playerSchema.avatar),
-                        dotExpand('expand', playerProgressSchema.player, playerSchema.color),
-                    ),
-                });
-
-            return result.map(progress => {
-                if (!progress.expand?.player) {
-                    return progress;
-                }
-
-                progress.expand.player.avatar = pb.files.getURL(
-                    progress.expand.player,
-                    progress.expand.player.avatar,
-                );
-
-                return progress;
-            });
-        },
-        queryKey: [...queryKeys.playersProgress, 'event-leaders'],
+    const leaderboard = useQuery({
+        ...leaderboardQueryOptions(gameState?.season || '', 3),
+        enabled: isGameStateSuccess,
         refetchOnWindowFocus: false,
     });
 
-    if (playersProgress.isPending) {
+    if (leaderboard.isPending) {
         return <Spinner />;
     }
 
-    if (playersProgress.isError) {
-        return <Text>Error: {playersProgress.error?.message}</Text>;
+    if (leaderboard.isError) {
+        return <Text>Error: {leaderboard.error?.message}</Text>;
     }
 
-    const firstPlace = playersProgress.data[0];
-    const secondAndThird = playersProgress.data.slice(1, 3);
+    const firstPlace = leaderboard.data[0];
+    const secondAndThird = leaderboard.data.slice(1, 3);
 
     return (
         <VStack gap={6} align="center" {...props}>
@@ -77,15 +45,15 @@ export const EventLeaders = ({ ...props }: StackProps) => {
                             transform="translate(-50%, -60%)"
                         />
                         <PlayerAvatar
-                            avatarUrl={firstPlace.expand!.player.avatar}
-                            color={firstPlace.expand!.player.color}
+                            avatarUrl={firstPlace.avatar}
+                            color={firstPlace.color}
                             w={PLAYER_SIZES.first}
                             h={PLAYER_SIZES.first}
                         />
                     </Box>
-                    <PlayerProfileLink playerName={firstPlace.expand!.player.name}>
+                    <PlayerProfileLink playerName={firstPlace.name}>
                         <Text fontWeight={600} fontSize="lg">
-                            {firstPlace.expand!.player.name}
+                            {firstPlace.name}
                         </Text>
                     </PlayerProfileLink>
                 </VStack>
@@ -105,15 +73,15 @@ export const EventLeaders = ({ ...props }: StackProps) => {
                                 transform="translate(-50%, -60%)"
                             />
                             <PlayerAvatar
-                                avatarUrl={playerProgress.expand!.player.avatar}
-                                color={playerProgress.expand!.player.color}
+                                avatarUrl={playerProgress.avatar}
+                                color={playerProgress.color}
                                 w={PLAYER_SIZES.other}
                                 h={PLAYER_SIZES.other}
                             />
                         </Box>
-                        <PlayerProfileLink playerName={playerProgress.expand!.player.name}>
+                        <PlayerProfileLink playerName={playerProgress.name}>
                             <Text fontWeight={600} fontSize="lg">
-                                {playerProgress.expand!.player.name}
+                                {playerProgress.name}
                             </Text>
                         </PlayerProfileLink>
                     </VStack>

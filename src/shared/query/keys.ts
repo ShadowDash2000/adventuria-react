@@ -29,4 +29,5 @@ export const queryKeys = {
     cellDetailed: (cellId: RecordIdString) => ['cell-detailed', cellId],
     cellsBoard: ['cells-board'],
     refillEnergyView: ['refill-energy-view'],
+    leaderboard: (seasonId: RecordIdString, limit?: number) => ['leaderboard', seasonId, limit],
 } as const;
