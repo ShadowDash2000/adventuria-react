@@ -1,6 +1,12 @@
 import { createContext, useContext, type ReactNode, useState } from 'react';
 import { Flex, type FlexProps, Spinner, Text } from '@chakra-ui/react';
-import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import {
+    type InfiniteData,
+    keepPreviousData,
+    useInfiniteQuery,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
 import { useAppContext } from '@context/AppContext';
 import { seasonsQueryOptions } from '@shared/query/requests/seasons';
 import type { ClientResponseError } from 'pocketbase';
@@ -27,7 +33,7 @@ interface ActionsListContextValue {
     isFetching: boolean;
     isFetchingNextPage: boolean;
     totalItems: number;
-    refetch: () => void;
+    refetch: () => Promise<void>;
     fetchNextPage: () => Promise<void>;
 }
 
@@ -46,16 +52,18 @@ export const ActionsListProvider = ({
     ...rest
 }: ActionsListProviderProps) => {
     const { pb } = useAppContext();
+    const queryClient = useQueryClient();
     const [queryFilter, setQueryFilter] = useState<Filter>({});
     const [filtersReady, setFiltersReady] = useState(false);
-
-    const actions = useInfiniteQuery({
+    const queryOptions = {
         ...actionsInfiniteQueryOptions({ ...queryFilter, actionPlayerId: playerId }, perPage),
         enabled: filtersReady,
         placeholderData: keepPreviousData,
         gcTime: 0,
         refetchOnWindowFocus: false,
-    });
+    };
+
+    const actions = useInfiniteQuery(queryOptions);
 
     const seasons = useQuery({ ...seasonsQueryOptions(pb), refetchOnWindowFocus: false });
 
@@ -91,7 +99,23 @@ export const ActionsListProvider = ({
                 isFetching: actions.isFetching,
                 isFetchingNextPage: actions.isFetchingNextPage,
                 totalItems: actions.data?.pages[0]?.count ?? 0,
-                refetch: () => void actions.refetch(),
+                refetch: async () => {
+                    queryClient.setQueryData<InfiniteData<unknown, unknown>>(
+                        queryOptions.queryKey,
+                        oldData => {
+                            if (!oldData) return oldData;
+                            return {
+                                pages: oldData.pages.slice(0, 1),
+                                pageParams: oldData.pageParams.slice(0, 1),
+                            };
+                        },
+                    );
+
+                    await queryClient.refetchQueries({
+                        queryKey: queryOptions.queryKey,
+                        exact: true,
+                    });
+                },
                 fetchNextPage: async () => {
                     if (actions.hasNextPage && !actions.isFetching) await actions.fetchNextPage();
                 },
