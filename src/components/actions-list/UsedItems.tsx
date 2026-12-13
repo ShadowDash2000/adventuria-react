@@ -1,37 +1,21 @@
-import type { ItemRecord } from '@shared/types/item';
-import { For, Spinner, Text } from '@chakra-ui/react';
-import { useAppContext } from '@context/AppContext';
-import { useQuery } from '@tanstack/react-query';
-import { queryKeys } from '@shared/query';
+import { For } from '@chakra-ui/react';
 import { ItemIcon } from '@components/items/ItemIcon';
-import { pbCollections } from '@shared/pbSchema';
+import type { RecordIdString } from '@shared/types/pocketbase';
 
 interface UsedItemsProps {
-    ids: string[];
+    items: Item[];
 }
 
-export const UsedItems = ({ ids }: UsedItemsProps) => {
-    const { pb } = useAppContext();
+type Item = { id: RecordIdString; name: string; description: string; icon: string };
 
-    const items = useQuery({
-        queryFn: () => pb.collection(pbCollections.items).getFullList<ItemRecord>(),
-        queryKey: [...queryKeys.items, 'used-items'],
-        refetchOnWindowFocus: false,
-    });
-
-    if (items.isPending) return <Spinner />;
-    if (items.isError) return <Text>Не удалось получить список использованных предметов.</Text>;
-
-    const itemsMap = new Map(items.data.map(item => [item.id, item]));
-    const itemsList = ids.map(id => itemsMap.get(id)!);
-
+export const UsedItems = ({ items }: UsedItemsProps) => {
     return (
-        <For each={itemsList}>
+        <For each={items}>
             {(item, index) => (
                 <ItemIcon
                     itemId={item.id}
                     description={item.description}
-                    src={pb.files.getURL(item, item.icon)}
+                    src={item.icon}
                     key={index}
                     w={14}
                     h={14}

@@ -1,13 +1,10 @@
 import { PlayerEventDispenser } from '@components/player-events/base';
-import type { PlayerEventRecord } from '@shared/types/player_event';
 import type { ReactNode } from 'react';
 import { Text } from '@chakra-ui/react';
 
 export class EnergyChanged extends PlayerEventDispenser {
-    eventNode(playerEvent: PlayerEventRecord): ReactNode {
-        const payload = playerEvent.payload as Payload;
-
-        return <EnergyChangedItem payload={payload} />;
+    eventNode(payload: unknown): ReactNode {
+        return <EnergyChangedItem payload={payload as Payload} />;
     }
 }
 

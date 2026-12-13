@@ -10,8 +10,7 @@ import {
     Box,
 } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
-import { type ActionRecord } from '@shared/types/action';
-import type { RecordIdString } from '@shared/types/pocketbase';
+import type { IsoDateString, RecordIdString } from '@shared/types/pocketbase';
 import type { CardColorPaletteVariants } from '@theme/card';
 import { useAppContext } from '@context/AppContext';
 import { formatDateLocalized, resolveRelativeImageUrlsFromHtml } from '@shared/helpers/helper';
@@ -23,13 +22,50 @@ import { Button } from '@theme/button';
 import { PlayerActionReview } from '@components/profile/PlayerActionReview';
 import { useCellsStore } from '@components/board/useCellsStore';
 import { LinkButtons } from '@components/activities/LinkButtons';
-import { UsedItems } from './UsedItems';
 import { handleApiResponse } from '@shared/helpers/api';
 import { Cover } from '@components/activities/Cover';
 import { Events } from '@components/actions-list/Events';
 import { PlayerProfileLink } from '@components/profile/Link';
+import { UsedItems } from '@components/actions-list/UsedItems';
+import type { ActivityType } from '@shared/types/activity';
 
-type ActionProps = { action: ActionRecord };
+type Action = {
+    id: RecordIdString;
+    created: IsoDateString;
+    status: string;
+    cells_passed: number;
+    player: Player;
+    cell: Cell;
+    activity?: Activity;
+    review?: Review;
+    events: PlayerEvent[];
+    used_items: Item[];
+};
+
+type Player = { id: RecordIdString; name: string; avatar: string; color: string };
+
+type Cell = { id: RecordIdString; name: string };
+
+type Activity = {
+    id: RecordIdString;
+    type: ActivityType;
+    name: string;
+    slug: string;
+    cover: string;
+    cover_alt: string;
+    campaign_time: number;
+    igdb_id: string;
+    steam_id: number;
+    hltb_id: number;
+};
+
+type Review = { comment: string; score: number };
+
+type PlayerEvent = { id: RecordIdString; created: IsoDateString; type: string; payload: string };
+
+type Item = { id: RecordIdString; name: string; description: string; icon: string };
+
+type ActionProps = { action: Action };
 
 export const PlayerAction = ({ action }: ActionProps) => {
     const { pb, isAuth, playerId } = useAppContext();
@@ -39,25 +75,25 @@ export const PlayerAction = ({ action }: ActionProps) => {
     const [isEditing, setIsEditing] = useState(false);
     const [saving, setSaving] = useState(false);
     const [comment, setComment] = useState<string>('');
-    const [score, setScore] = useState<number>(action.expand?.review?.score ?? 0);
+    const [score, setScore] = useState<number>(action.review?.score ?? 0);
     const [draft, setDraft] = useState<string>('');
-    const activity = action.expand?.activity;
-    const canEdit = isAuth && action.player === playerId && action.expand?.review;
+    const activity = action?.activity;
+    const canEdit = isAuth && action.player.id === playerId && action?.review;
 
     useEffect(() => {
-        const comment = action.expand?.review?.comment
+        const comment = action.review?.comment
             ? resolveRelativeImageUrlsFromHtml(
-                  action.expand.review.comment,
+                  action.review.comment,
                   import.meta.env.VITE_PB_URL || '',
               )
             : '';
         setComment(comment);
         setDraft(comment);
-    }, [action.expand?.review?.comment]);
+    }, [action.review?.comment]);
 
     useEffect(() => {
-        setScore(action.expand?.review?.score ?? 0);
-    }, [action.expand?.review?.score]);
+        setScore(action.review?.score ?? 0);
+    }, [action.review?.score]);
 
     useEffect(() => {
         if (isEditing) {
@@ -97,7 +133,7 @@ export const PlayerAction = ({ action }: ActionProps) => {
                             <>
                                 <LinkButtons
                                     activityType={activity.type}
-                                    steamAppId={activity.steam_app_id}
+                                    steamAppId={activity.steam_id}
                                     hltbId={activity.hltb_id}
                                     slug={activity.slug}
                                     justify="center"
@@ -111,15 +147,15 @@ export const PlayerAction = ({ action }: ActionProps) => {
                                     w={220}
                                 />
                                 <Text>{activity.name}</Text>
-                                {activity.hltb_campaign_time > 0 && (
-                                    <Text>Время прохождения: {activity.hltb_campaign_time} ч.</Text>
+                                {activity.campaign_time > 0 && (
+                                    <Text>Время прохождения: {activity.campaign_time} ч.</Text>
                                 )}
                             </>
                         )}
-                        {activity && action.player_events.length > 0 && (
+                        {activity && action.events.length > 0 && (
                             <Separator w="full" borderColor="border.inverted" />
                         )}
-                        <Events playerEvents={action.player_events} />
+                        <Events playerEvents={action.events} />
                     </VStack>
                     <VStack w="full" align="start">
                         <VStack>
@@ -128,13 +164,13 @@ export const PlayerAction = ({ action }: ActionProps) => {
                                 <DataList.Item key="cell">
                                     <DataList.ItemLabel>Клетка</DataList.ItemLabel>
                                     <DataList.ItemValue alignItems="center">
-                                        {action.expand?.cell.name}
+                                        {action.cell.name}
                                         <IconButton
                                             variant="ghost"
                                             aria-label="info"
                                             size="2xs"
                                             colorPalette="gray"
-                                            onClick={() => openCellInfo(action.expand!.cell.id)}
+                                            onClick={() => openCellInfo(action.cell.id)}
                                         >
                                             <HiOutlineInformationCircle />
                                         </IconButton>
@@ -153,21 +189,21 @@ export const PlayerAction = ({ action }: ActionProps) => {
                                         </InfoTip>
                                     </DataList.ItemValue>
                                 </DataList.Item>
-                                {action.expand?.review && score > 0 && (
+                                {action.review && score > 0 && (
                                     <DataList.Item key="score">
                                         <DataList.ItemLabel>Оценка</DataList.ItemLabel>
                                         <DataList.ItemValue>{score}/10</DataList.ItemValue>
                                     </DataList.Item>
                                 )}
                             </DataList.Root>
-                            {action.state?.used_items && (
+                            {action.used_items && (
                                 <HStack>
-                                    <UsedItems ids={action.state.used_items.map(val => val.id)} />
+                                    <UsedItems items={action.used_items} />
                                 </HStack>
                             )}
                         </VStack>
                         <Card.Description as="div" w="full">
-                            {action.expand?.review && (
+                            {action.review && (
                                 <PlayerActionReview
                                     isEditing={isEditing}
                                     comment={comment}
@@ -180,13 +216,13 @@ export const PlayerAction = ({ action }: ActionProps) => {
                         </Card.Description>
                     </VStack>
                     <Box position="absolute" right="5%">
-                        <PlayerProfileLink playerName={action.expand!.player.name}>
+                        <PlayerProfileLink playerName={action.player.name}>
                             <VStack>
                                 <PlayerAvatar
-                                    avatarUrl={action.expand!.player.avatar}
-                                    color={action.expand!.player.color}
+                                    avatarUrl={action.player.avatar}
+                                    color={action.player.color}
                                 />
-                                <Text>{action.expand?.player.name}</Text>
+                                <Text>{action.player.name}</Text>
                             </VStack>
                         </PlayerProfileLink>
                     </Box>

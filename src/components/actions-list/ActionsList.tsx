@@ -1,5 +1,4 @@
 import { Box, Flex, For, Spinner, Text, VStack } from '@chakra-ui/react';
-import type { ClientResponseError } from 'pocketbase';
 import { useInView } from 'react-intersection-observer';
 import { PlayerAction } from './PlayerAction';
 import { useActionsListContext } from './ActionsListContext';
@@ -20,10 +19,10 @@ export const ActionsList = () => {
         return null;
     }
 
-    if (isError) {
+    if (isError && error) {
         return (
             <Flex justify="center">
-                <Text>Error: {(error as ClientResponseError).message}</Text>
+                <Text>Error: {error.message}</Text>
             </Flex>
         );
     }
@@ -33,7 +32,7 @@ export const ActionsList = () => {
             {(totalItems > 0 && (
                 <For each={pages}>
                     {list =>
-                        list.items.map(action => <PlayerAction key={action.id} action={action} />)
+                        list.actions.map(action => <PlayerAction key={action.id} action={action} />)
                     }
                 </For>
             )) || (

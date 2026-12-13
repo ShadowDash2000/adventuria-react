@@ -1,11 +1,13 @@
-import type { PlayerEventRecord } from '@shared/types/player_event';
 import { PlayerEventsFactory } from '@components/player-events/factory';
 import { Box, For, Heading, VStack, Text } from '@chakra-ui/react';
 import { formatDateLocalized } from '@shared/helpers/helper';
+import type { IsoDateString, RecordIdString } from '@shared/types/pocketbase';
 
 interface EventsProps {
-    playerEvents: PlayerEventRecord[];
+    playerEvents: PlayerEvent[];
 }
+
+type PlayerEvent = { id: RecordIdString; created: IsoDateString; type: string; payload: unknown };
 
 export const Events = ({ playerEvents }: EventsProps) => {
     if (playerEvents.length === 0) {
@@ -17,7 +19,7 @@ export const Events = ({ playerEvents }: EventsProps) => {
         return {
             id: playerEvent.id,
             created: playerEvent.created,
-            node: playerEventDispenser.eventNode(playerEvent),
+            node: playerEventDispenser.eventNode(playerEvent.payload),
         };
     });
 

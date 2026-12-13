@@ -12,48 +12,28 @@ import {
 } from '@chakra-ui/react';
 import { TbRefresh } from 'react-icons/tb';
 import { useActionsListContext } from './ActionsListContext';
-import { dotExpand } from '@shared/pbExpand';
-import { actionSchema, cellSchema } from '@shared/pbSchema';
 
 export const ActionsFilter = () => {
     const { setQueryFilter, seasonsList, totalItems, isFetching, refetch } =
         useActionsListContext();
 
     const [actionStatuses, setActionStatuses] = useState<string[]>([]);
-    const actionStatusesFilter =
-        actionStatuses.length > 0
-            ? actionStatuses.map(status => `${actionSchema.status} = "${status}"`).join(' || ')
-            : '';
-
     const [cellTypes, setCellTypes] = useState<string[]>([]);
-    const cellTypesFilter =
-        cellTypes.length > 0
-            ? cellTypes
-                  .map(type => `${dotExpand(actionSchema.cell, cellSchema.type)} = "${type}"`)
-                  .join(' || ')
-            : '';
-
     const seasonsMap = new Map(seasonsList.map(season => [season.id, season]));
     const [seasonId, setSeasonId] = useState<string>(
         seasonsList.length > 0 ? seasonsList[0].id : 'all',
     );
-    const [seasonFilter, setSeasonFilter] = useState<string>(
-        seasonsMap.has(seasonId)
-            ? () => {
-                  const season = seasonsMap.get(seasonId)!;
-                  return buildSeasonFilter(season.season_date_start, season.season_date_end);
-              }
-            : '',
-    );
 
     useEffect(() => {
-        setQueryFilter(
-            [actionStatusesFilter, cellTypesFilter, seasonFilter]
-                .filter(Boolean)
-                .map(val => `(${val})`)
-                .join(' && '),
-        );
-    }, [actionStatusesFilter, cellTypesFilter, seasonFilter]);
+        const season = seasonsMap.get(seasonId);
+
+        setQueryFilter({
+            actionStatuses: actionStatuses.length > 0 ? actionStatuses : undefined,
+            cellTypes: cellTypes.length > 0 ? cellTypes : undefined,
+            actionCreatedFrom: season?.season_date_start,
+            actionCreatedTo: season?.season_date_end,
+        });
+    }, [actionStatuses, cellTypes, seasonId]);
 
     const seasonsCollection = createListCollection({
         items: [
@@ -188,14 +168,6 @@ export const ActionsFilter = () => {
                     value={[seasonId]}
                     onValueChange={e => {
                         setSeasonId(e.value[0]);
-                        if (e.value[0] === 'all') {
-                            setSeasonFilter('');
-                        } else {
-                            const season = seasonsMap.get(e.value[0])!;
-                            setSeasonFilter(
-                                buildSeasonFilter(season.season_date_start, season.season_date_end),
-                            );
-                        }
                     }}
                 >
                     <Select.HiddenSelect />
@@ -250,7 +222,3 @@ const cellTypesList = createListCollection({
         { label: 'Бафы/Дебафы', value: 'rollItem' },
     ],
 });
-
-function buildSeasonFilter(from: string, to: string) {
-    return [`created >= "${from}"`, `created <= "${to}"`].join(' && ');
-}

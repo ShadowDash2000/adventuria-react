@@ -1,16 +1,13 @@
 import { Button, Text } from '@chakra-ui/react';
 import { PlayerEventDispenser } from '@components/player-events/base';
-import type { PlayerEventRecord } from '@shared/types/player_event';
 import type { ReactNode } from 'react';
 import type { RecordIdString } from '@shared/types/pocketbase';
 import { useItemsStore } from '@components/items/useItemsStore';
 import { type ItemType, ItemTypeInfo } from '@shared/types/item';
 
 export class ItemReceived extends PlayerEventDispenser {
-    eventNode(playerEvent: PlayerEventRecord): ReactNode {
-        const payload = playerEvent.payload as Payload;
-
-        return <ItemReceivedItem payload={payload} />;
+    eventNode(payload: unknown): ReactNode {
+        return <ItemReceivedItem payload={payload as Payload} />;
     }
 }
 
