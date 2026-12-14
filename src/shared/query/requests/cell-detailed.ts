@@ -9,6 +9,7 @@ export type CellDetailed = {
     type: CellType;
     name: string;
     icon: string;
+    icon_webp: string;
     color: string;
     description: string;
     points: number;
@@ -83,6 +84,7 @@ export const cellDetailedQueryOptions = (cellId: RecordIdString) =>
             }
 
             res.data.icon = new URL(res.data.icon, import.meta.env.VITE_PB_URL).href;
+            res.data.icon_webp = new URL(res.data.icon_webp, import.meta.env.VITE_PB_URL).href;
 
             if (res.data.activity_filter?.activities) {
                 res.data.activity_filter.activities = res.data.activity_filter.activities.map(

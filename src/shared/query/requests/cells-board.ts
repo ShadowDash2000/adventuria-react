@@ -3,7 +3,13 @@ import { queryKeys } from '@shared/query';
 import type { RecordIdString } from '@shared/types/pocketbase';
 import type { CellType } from '@shared/types/cell';
 
-export type CellBoard = { id: RecordIdString; type: CellType; icon: string; world: RecordIdString };
+export type CellBoard = {
+    id: RecordIdString;
+    type: CellType;
+    icon: string;
+    icon_webp: string;
+    world: RecordIdString;
+};
 
 export type WorldBoard = { id: RecordIdString; sort: number };
 
@@ -37,6 +43,7 @@ export const cellsBoardQueryOptions = () =>
             res.data.cells = res.data.cells.map(cell => ({
                 ...cell,
                 icon: new URL(cell.icon, import.meta.env.VITE_PB_URL).href,
+                icon_webp: new URL(cell.icon_webp, import.meta.env.VITE_PB_URL).href,
             }));
 
             return res.data;

@@ -20,7 +20,10 @@ export const CellInfo = ({ cell }: CellInfoProps) => {
                         <CellData cell={cell} />
                     </VStack>
                     <VStack flex={1} alignItems="flex-start">
-                        <Image src={cell.icon} width="100%" height="100%" />
+                        <picture>
+                            <source srcSet={cell.icon_webp} type="image/webp" />
+                            <Image src={cell.icon} width="100%" height="100%" />
+                        </picture>
                         {cell.description && (
                             <>
                                 <Heading as="h3" size="xl">

@@ -39,6 +39,7 @@ export const Cells = () => {
                                         >
                                             <Cell
                                                 iconUrl={cell.record.icon}
+                                                iconWebpUrl={cell.record.icon_webp}
                                                 width="190px"
                                                 height="128px"
                                                 zIndex={10}
