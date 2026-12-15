@@ -11,6 +11,7 @@ import { useEnergyChange } from '@shared/query/subscriptions/energy-change';
 import { useBalanceChange } from '@shared/query/subscriptions/balance-change';
 import { useActivePlayersSubscription } from '@shared/query/subscriptions/active-players';
 import { useItemReceivedSubscription } from '@shared/query/subscriptions/item-received';
+import { useStreamStatusChangeSubscription } from '@shared/query/subscriptions/stream-status-change';
 
 const themes: Record<Theme, ReactNode | null> = {
     disabled: null,
@@ -52,6 +53,7 @@ const Layout = () => {
     useBalanceChange();
     useActivePlayersSubscription();
     useItemReceivedSubscription();
+    useStreamStatusChangeSubscription();
     const theme = useSettingsStore(state => state.theme);
 
     return (

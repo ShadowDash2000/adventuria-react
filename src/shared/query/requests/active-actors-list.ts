@@ -20,9 +20,11 @@ export type ActivePlayerProgress = {
 
 export type ActiveNPC = { id: RecordIdString; name: string; avatar: string; color: string };
 
+export type ActiveActorsList = { players: ActivePlayer[]; npcs: ActiveNPC[] };
+
 type GetActiveActorsListSuccess = {
     success: true;
-    data: { players: ActivePlayer[]; npcs: ActiveNPC[] };
+    data: ActiveActorsList;
     message?: string;
     error?: never;
 };

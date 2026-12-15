@@ -29,6 +29,7 @@ export const Player = ({ player }: PlayerProps) => {
                                 <PlayerAvatar
                                     avatarUrl={player.avatar}
                                     color={player.color}
+                                    isStreamLive={player.is_stream_live}
                                     w={8}
                                     h={8}
                                     outlineWidth="0.20vw"
