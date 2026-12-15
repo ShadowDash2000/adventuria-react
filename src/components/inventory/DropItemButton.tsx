@@ -1,6 +1,6 @@
 import { Button } from '@theme/button';
 import type { RecordIdString } from '@shared/types/pocketbase';
-import { invalidateGameState, invalidateInventory, invalidatePlayerProgress } from '@shared/query';
+import { invalidateGameState, invalidateInventory } from '@shared/query';
 import { useAppAuthContext } from '@context/AppContext';
 import { ButtonGroup, CloseButton, Dialog, Portal, Text } from '@chakra-ui/react';
 import { useState } from 'react';
@@ -33,7 +33,6 @@ export const DropItemButton = ({
 
         await invalidateInventory(playerId);
         await invalidateGameState();
-        await invalidatePlayerProgress(playerId);
         onItemDrop?.();
     };
 

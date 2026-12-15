@@ -4,11 +4,7 @@ import { Button } from '@theme/button';
 import { FaFlagCheckered } from 'react-icons/fa';
 import { useAppContext } from '@context/AppContext';
 import { handleApiResponse } from '@shared/helpers/api';
-import {
-    invalidateAllActions,
-    invalidateGameState,
-    invalidatePlayersProgress,
-} from '@shared/query';
+import { invalidateAllActions, invalidateGameState } from '@shared/query';
 
 export class Start extends ActionDispenser {
     buttonNode(): ReactNode {
@@ -33,7 +29,6 @@ const StartButton = () => {
 
         await invalidateAllActions();
         await invalidateGameState();
-        await invalidatePlayersProgress();
     };
 
     return (

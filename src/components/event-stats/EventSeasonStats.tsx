@@ -5,7 +5,6 @@ import { PlayerAvatar } from '@components/PlayerAvatar';
 import { useQuery } from '@tanstack/react-query';
 import { type EventStatsEntries, eventStatsQueryOptions } from '@shared/query/requests';
 import type { ClientResponseError } from 'pocketbase';
-import type { CellRecord } from '@shared/types/cell';
 import { useCellsStore } from '@components/board/useCellsStore';
 import { useAppContext } from '@context/AppContext';
 

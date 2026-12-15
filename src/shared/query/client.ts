@@ -8,14 +8,6 @@ export const invalidateGameState = async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.gameState });
 };
 
-export const invalidatePlayerProgress = async (playerId: RecordIdString) => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.playerProgress(playerId) });
-};
-
-export const invalidatePlayersProgress = async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.playersProgress });
-};
-
 export const invalidateActions = async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.actions });
 };

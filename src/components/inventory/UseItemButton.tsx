@@ -1,6 +1,6 @@
 import { Button } from '@theme/button';
 import { useKbdSettingsStore } from '@shared/hook/useKbdSettings';
-import { invalidateAllActions, invalidateGameState, invalidatePlayerProgress } from '@shared/query';
+import { invalidateAllActions, invalidateGameState } from '@shared/query';
 import { useAppAuthContext } from '@context/AppContext';
 import {
     EffectFactory,
@@ -44,7 +44,6 @@ export const UseItemButton = ({
         decrementKbdBlock();
         await invalidateAllActions();
         await invalidateGameState();
-        await invalidatePlayerProgress(playerId);
         onItemUse?.();
     };
 
@@ -57,7 +56,6 @@ export const UseItemButton = ({
 
         await invalidateAllActions();
         await invalidateGameState();
-        await invalidatePlayerProgress(playerId);
         onItemUse?.();
     };
 

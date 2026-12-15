@@ -18,13 +18,21 @@ export const PaidMovementInRadiusSelect = ({ effectId }: PaidMovementInRadiusSel
     });
 
     const cells = useQuery({
-        queryFn: () => getEffectView(pb.authStore.token, effectId),
+        queryFn: async () => {
+            const res = await getEffectView(pb.authStore.token, effectId);
+
+            if (!res.success) {
+                throw new Error(res.message);
+            }
+
+            return res.data;
+        },
         queryKey: ['paid-movement-in-radius', effectId],
         refetchOnWindowFocus: false,
     });
 
     useEffect(() => {
-        setCollection(cells.data?.data || []);
+        setCollection(cells.data || []);
     }, [cells.data]);
 
     return (
@@ -64,10 +72,9 @@ type GetEffectViewError = { success: false; data: never; message: string; error:
 type GetEffectViewResult = GetEffectViewSuccess | GetEffectViewError;
 
 const getEffectView = async (authToken: string, effectId: RecordIdString) => {
-    const res = await fetch(`${import.meta.env.VITE_PB_URL}/api/effect-view`, {
+    const res = await fetch(`${import.meta.env.VITE_PB_URL}/api/effect-view?effectId=${effectId}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${authToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ effect_id: effectId }),
     });
 
     return (await res.json()) as GetEffectViewResult;

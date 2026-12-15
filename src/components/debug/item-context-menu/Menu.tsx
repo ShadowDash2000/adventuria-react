@@ -1,15 +1,12 @@
 import { type ReactNode, useRef, useState } from 'react';
 import type { RecordIdString } from '@shared/types/pocketbase';
-import type { PlayerProgressRecord } from '@shared/types/player_progress';
 import { Box, For, Menu } from '@chakra-ui/react';
 import { useAppContext } from '@context/AppContext';
 import { handleApiResponse } from '@shared/helpers/api';
-import { invalidateAllActions, queryKeys } from '@shared/query';
+import { invalidateAllActions } from '@shared/query';
 import { useQuery } from '@tanstack/react-query';
-import { pbCollections, playerProgressSchema, playerSchema } from '@shared/pbSchema';
-import { and, eq, notEq } from '@shared/pbFilter';
-import { dotExpand, joinExpand } from '@shared/pbExpand';
 import { LuChevronRight } from 'react-icons/lu';
+import { activeActorsListQueryOptions } from '@shared/query/requests';
 
 interface ItemContextMenuProps {
     children: ReactNode;
@@ -17,7 +14,7 @@ interface ItemContextMenuProps {
 }
 
 export const ItemContextMenu = ({ children, itemId }: ItemContextMenuProps) => {
-    const { pb, playerId, isAuth, gameState, isGameStateSuccess } = useAppContext();
+    const { pb, playerId, isAuth, gameState } = useAppContext();
     const [open, setOpen] = useState(false);
     const anchorRef = useRef<HTMLDivElement>(null);
 
@@ -31,23 +28,9 @@ export const ItemContextMenu = ({ children, itemId }: ItemContextMenuProps) => {
         await invalidateAllActions();
     };
 
-    const playersProgress = useQuery({
-        queryFn: () =>
-            pb
-                .collection(pbCollections.playersProgress)
-                .getFullList<PlayerProgressRecord>({
-                    filter: and(
-                        eq(playerProgressSchema.season, gameState!.season),
-                        notEq(playerProgressSchema.player, playerId!),
-                    ),
-                    expand: playerProgressSchema.player,
-                    fields: joinExpand(
-                        dotExpand('expand', playerProgressSchema.player, playerSchema.id),
-                        dotExpand('expand', playerProgressSchema.player, playerSchema.name),
-                    ),
-                }),
-        queryKey: [...queryKeys.playersProgress, 'item-context-menu', gameState?.season, playerId],
-        enabled: isAuth && isGameStateSuccess,
+    const activePlayers = useQuery({
+        ...activeActorsListQueryOptions(),
+        refetchOnWindowFocus: false,
     });
 
     if (!isAuth || !gameState?.debug) {
@@ -96,23 +79,21 @@ export const ItemContextMenu = ({ children, itemId }: ItemContextMenuProps) => {
                         </Menu.TriggerItem>
                         <Menu.Positioner>
                             <Menu.Content>
-                                {playersProgress.isSuccess && (
-                                    <For each={playersProgress.data}>
-                                        {playerProgress => (
+                                {activePlayers.isSuccess && (
+                                    <For each={activePlayers.data.players}>
+                                        {player => (
                                             <Menu.Item
-                                                key={playerProgress.expand!.player.id}
-                                                value={playerProgress.expand!.player.id}
+                                                key={player.id}
+                                                value={player.id}
                                                 onClick={async () => {
                                                     try {
-                                                        await handleAddItemById(
-                                                            playerProgress.expand!.player.id,
-                                                        );
+                                                        await handleAddItemById(player.id);
                                                     } catch (e) {
                                                         console.error(e);
                                                     }
                                                 }}
                                             >
-                                                {playerProgress.expand!.player.name}
+                                                {player.name}
                                             </Menu.Item>
                                         )}
                                     </For>

@@ -18,13 +18,21 @@ export const ChooseActivitySelect = ({ effectId }: ChooseActivitySelectProps) =>
     });
 
     const activities = useQuery({
-        queryFn: () => getEffectView(pb.authStore.token, effectId),
+        queryFn: async () => {
+            const res = await getEffectView(pb.authStore.token, effectId);
+
+            if (!res.success) {
+                throw new Error(res.message);
+            }
+
+            return res.data;
+        },
         queryKey: ['choose-activity', effectId],
         refetchOnWindowFocus: false,
     });
 
     useEffect(() => {
-        setCollection(activities.data?.data || []);
+        setCollection(activities.data || []);
     }, [activities.data]);
 
     return (
@@ -69,10 +77,9 @@ type GetEffectViewError = { success: false; data: never; message: string; error:
 type GetEffectViewResult = GetEffectViewSuccess | GetEffectViewError;
 
 const getEffectView = async (authToken: string, effectId: RecordIdString) => {
-    const res = await fetch(`${import.meta.env.VITE_PB_URL}/api/effect-view`, {
+    const res = await fetch(`${import.meta.env.VITE_PB_URL}/api/effect-view?effectId=${effectId}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${authToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ effect_id: effectId }),
     });
 
     return (await res.json()) as GetEffectViewResult;

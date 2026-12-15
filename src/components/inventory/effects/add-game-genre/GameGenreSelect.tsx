@@ -1,39 +1,28 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { useAppContext } from '@context/AppContext';
-import type { GenreRecord } from '@shared/types/genre';
 import { Combobox, Portal, Spinner, Text, useListCollection } from '@chakra-ui/react';
 import { useEffect, useState } from 'react';
 import { useDebounce } from '@uidotdev/usehooks';
 import { ComboboxHiddenInput } from '@ui/combobox-hidden-input';
-import { genresSchema, pbCollections } from '@shared/pbSchema';
+import { Genre, getGenresQueryOptions } from '@shared/query/requests/genres';
 
 export const GameGenreSelect = () => {
-    const { pb } = useAppContext();
     const [inputValue, setInputValue] = useState('');
     const inputValueDebounced = useDebounce(inputValue, 200);
 
-    const { collection, set } = useListCollection<GenreRecord>({
+    const { collection, set } = useListCollection<Genre>({
         initialItems: [],
         itemToString: item => item.name,
         itemToValue: item => item.id,
     });
 
     const genres = useQuery({
-        queryFn: () =>
-            pb
-                .collection(pbCollections.genres)
-                .getList<GenreRecord>(1, 100, {
-                    filter:
-                        inputValue.length > 0
-                            ? `${genresSchema.name} ?~ "${inputValueDebounced}"`
-                            : '',
-                }),
+        ...getGenresQueryOptions(inputValueDebounced),
+        refetchOnWindowFocus: false,
         placeholderData: keepPreviousData,
-        queryKey: ['genres', inputValueDebounced],
     });
 
     useEffect(() => {
-        set(genres.data?.items || []);
+        set(genres.data || []);
     }, [genres.data]);
 
     return (

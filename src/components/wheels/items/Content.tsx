@@ -1,7 +1,7 @@
 import { For, HStack, Image, Spinner, Text, VStack } from '@chakra-ui/react';
 import { useAppAuthContext } from '@context/AppContext';
 import { useQuery } from '@tanstack/react-query';
-import { invalidateGameState, invalidatePlayerProgress, queryKeys } from '@shared/query';
+import { invalidateGameState, queryKeys } from '@shared/query';
 import { ItemInfo } from './ItemInfo';
 import { useRef, useState } from 'react';
 import { WheelOFortune, type WheelOFortuneHandle } from '../WheelOFortune';
@@ -14,7 +14,6 @@ import { VolumeSlider } from '@components/wheels/VolumeSlider';
 export const Content = () => {
     const {
         pb,
-        playerId,
         gameState,
         isGameStateSuccess,
         isGameStatePending,
@@ -36,7 +35,6 @@ export const Content = () => {
         audioPresetSlug: 'roll-items',
         onSpinComplete: async () => {
             await invalidateGameState();
-            await invalidatePlayerProgress(playerId);
         },
     });
 
