@@ -21,24 +21,6 @@ export const playerSchema = {
     isStreamLive: 'is_stream_live',
 };
 
-export const itemSchema = {
-    id: 'id',
-    disabled: 'disabled',
-    name: 'name',
-    icon: 'icon',
-    effects: 'effects',
-    order: 'order',
-    isUsingSlot: 'is_using_slot',
-    isActiveByDefault: 'is_active_by_default',
-    canDrop: 'can_drop',
-    isRollable: 'is_rollable',
-    description: 'description',
-    type: 'type',
-    price: 'price',
-};
-
-export const genresSchema = { id: 'id', idDb: 'id_db', name: 'name', checksum: 'checksum' };
-
 export const audioPresetSchema = { id: 'id', name: 'name', slug: 'slug', audio: 'audio' };
 
 export const audioSchema = { id: 'id', name: 'name', audio: 'audio', duration: 'duration' };

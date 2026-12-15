@@ -1,25 +1,27 @@
-import { ItemTypeInfo, type ItemRecord } from '@shared/types/item';
+import { type ItemType, ItemTypeInfo } from '@shared/types/item';
 import { VStack, Text, HStack } from '@chakra-ui/react';
 import { Coin } from '@shared/components/Coin';
 import { ItemIcon } from '@components/items/ItemIcon';
-import { useAppContext } from '@context/AppContext';
 import { ItemContextMenu } from '@components/debug/item-context-menu/Menu';
 
 interface GlossaryItemProps {
-    item: ItemRecord;
+    item: Item;
 }
 
-export const GlossaryItem = ({ item }: GlossaryItemProps) => {
-    const { pb } = useAppContext();
+type Item = {
+    id: string;
+    name: string;
+    type: ItemType;
+    price: number;
+    description: string;
+    icon: string;
+};
 
+export const GlossaryItem = ({ item }: GlossaryItemProps) => {
     return (
         <VStack>
             <ItemContextMenu itemId={item.id}>
-                <ItemIcon
-                    itemId={item.id}
-                    description={item.description}
-                    src={pb.files.getURL(item, item.icon)}
-                />
+                <ItemIcon itemId={item.id} description={item.description} src={item.icon} />
             </ItemContextMenu>
             <HStack>
                 <Text>{item.name}</Text>
